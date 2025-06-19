@@ -45,6 +45,7 @@ export const strs = {
   triangle: "\u25B3",
   right: " = 90°",
   perpendicular: "\u22A5",
+  similar: "~",
 };
 
 export const resizedStrs = {

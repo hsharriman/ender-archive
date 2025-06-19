@@ -14,6 +14,7 @@ export interface DiagramContent {
   triangles: Triangle[];
   rectangles: Quadrilateral[];
   frames: string[];
+  collinear: Set<string>;
   deps: Map<string, Set<string>>;
   aspect: AspectRatio;
 }
@@ -30,6 +31,7 @@ export class Content {
       points: [],
       segments: [],
       angles: [],
+      collinear: new Set(),
       triangles: [],
       rectangles: [],
       frames: [],
@@ -108,6 +110,17 @@ export class Content {
 
   addQuadrilaterals = (propsArr: QuadrilateralProps[]) => {
     return propsArr.map((props) => this.addQuadrilateral(props));
+  };
+
+  addCollinear = (p1: Point, p2: Point, p3: Point) => {
+    // expects label to be a 3 letter string
+    const label = `${p1.label}${p2.label}${p3.label}`;
+    this.ctx.collinear.add(label.split("").sort().join(""));
+  };
+
+  isCollinear = (p1: Point, p2: Point, p3: Point) => {
+    const label = `${p1.label}${p2.label}${p3.label}`;
+    return this.ctx.collinear.has(label.split("").sort().join(""));
   };
 
   getPoint = (label: string) =>

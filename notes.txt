@@ -1,0 +1,17 @@
+AG outputs of a complete proof:
+  Names of labels, the premises, a construction (somewhere), proof steps
+
+1. Point coordinates for Ender + labels will come from the specification of the proof
+  (offsets?)
+2. Ender, a lot of showing/hiding specific things based on steps throughout the proof.
+Sometimes you need to define segments/triangles carefully because they will be used
+later on in the proof. One method would be to have complete coverage between all segments
+in a proof or some smarter way to detect overlaps/collinearity.
+(All of these can be declared but remain hidden until they are called later on)
+(How are triangles defined? Probably based on the proof premises)
+(There is a difference between premises needed for AG which include  afull text description
+and premises used in ender, which only refer to the relationships)
+3. Defining the text of each step in Ender, needs to be a dynamically built JSX ele
+(currently hard-coded, needs to be based on AG proof syntax)
+4. Need automatic detection of how many ticks should be added each time a method is called
+5. Need a better way to declare what previous steps are being relied on as well as 

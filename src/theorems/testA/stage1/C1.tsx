@@ -31,10 +31,7 @@ const baseContent = () => {
     { pt: [7.5, 5.5], label: "M", offset: [0, 10] },
   ]);
 
-  ctx.addTriangles([
-    { pts: [A, C, M] },
-    { pts: [B, D, M], rotatePattern: true },
-  ]);
+  ctx.addTriangles([{ pts: "ACM" }, { pts: "BDM", rotatePattern: true }]);
 
   ctx.addSegments([
     { p1: A, p2: B },
@@ -178,8 +175,8 @@ const step7: StepMeta = makeStepMeta({
 
 export const T1_S1_C1: LayoutProps = {
   name: "T1_S1_C1",
-  questions: exploratoryQuestion(4, 7),
-  shuffleQuestions: S1C1questions,
+  questions: exploratoryQuestion(4, 7), // TODO factor out
+  shuffleQuestions: S1C1questions, // TODO factors out
   baseContent,
   givens,
   proves,

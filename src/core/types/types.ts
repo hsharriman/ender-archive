@@ -30,6 +30,7 @@ export enum Obj {
   HiddenTick = "hiddentick",
   RightTick = "righttick",
   Quadrilateral = "rectangle",
+  SimilarTick = "similartick",
 }
 
 export type TickType =
@@ -37,6 +38,7 @@ export type TickType =
   | Obj.EqualLengthTick
   | Obj.EqualAngleTick
   | Obj.HiddenTick
+  | Obj.SimilarTick
   | Obj.RightTick;
 
 export enum SVGModes {
@@ -55,8 +57,8 @@ export interface LayoutProps {
   steps: StepMeta[];
   givens: StepMeta;
   proves: StepMeta;
-  questions: Question[];
-  shuffleQuestions: Question[];
+  questions?: Question[];
+  shuffleQuestions?: Question[];
   title: string;
 }
 export interface Reason {

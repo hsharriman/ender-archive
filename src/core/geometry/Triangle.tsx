@@ -7,27 +7,29 @@ import { Point } from "./Point";
 import { Segment } from "./Segment";
 
 export type TriangleProps = {
-  pts: [Point, Point, Point];
-  rotatePattern?: boolean;
+  pts: string;
+  rotatePattern?: boolean; // true if background pattern should be rotated 90 deg
   // add things like type of triangle, isos, right, etc.
 } & BaseGeometryProps;
 export class Triangle extends BaseGeometryObject {
   readonly s: [Segment, Segment, Segment];
   readonly a: [Angle, Angle, Angle];
-  readonly p: [Point, Point, Point];
+  readonly p: Point[];
   readonly id: string;
   readonly rotatePattern: boolean;
   readonly congruent: Set<string> = new Set();
 
   constructor(props: TriangleProps, ctx: Content) {
     super(Obj.Triangle, props);
-    this.p = props.pts;
+    this.p = [];
+    for (let p of props.pts) {
+      this.p.push(ctx.getPoint(p));
+    }
 
-    this.s = this.buildSegments(props.pts, ctx);
-    this.p = props.pts;
-    this.a = this.buildAngles(props.pts, ctx);
-    this.names = permutator(props.pts.map((pt) => pt.label));
-    this.label = `${props.pts[0].label}${props.pts[1].label}${props.pts[2].label}`;
+    this.s = this.buildSegments(this.p, ctx);
+    this.a = this.buildAngles(this.p, ctx);
+    this.names = permutator(this.p.map((pt) => pt.label));
+    this.label = `${this.p[0].label}${this.p[1].label}${this.p[2].label}`;
     this.rotatePattern = props.rotatePattern || false;
     this.id = this.getId(Obj.Triangle, this.label);
   }

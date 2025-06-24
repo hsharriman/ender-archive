@@ -78,6 +78,16 @@ const parseStmt = (req: string): ParseStmt => {
   };
 };
 
+const parseGivenStmt = (req: string): ParseStep => {
+  const match = req.match(regexStepMatch);
+  return {
+    idx: match ? parseInt(match[1], 10) : -1,
+    result: parseStmt(req.replace(regexStepMatch, "").trim()),
+    reason: "given",
+    deps: [],
+  };
+};
+
 // read one line of a proof step
 const readStep = (line: string): ParseStep => {
   const substrs = line.split("->");
@@ -192,7 +202,7 @@ const readStr = (input: string): LayoutProps => {
   const parsedGivens = premises
     .concat(auxiliary)
     .filter((line) => !line.includes("Points") && !line.includes("Triangles"))
-    .flatMap((line) => parseStmt(line));
+    .flatMap((line) => parseGivenStmt(line));
 
   // build stepmeta
   const baseContent = () => {
@@ -216,8 +226,8 @@ const readStr = (input: string): LayoutProps => {
 
   parsedGivens.forEach((stmt) => {
     // function to read each statement and determine
-    const stmtType = stmt.val.split("(")[0].trim();
-    const stmtArgs = stmt.val
+    const stmtType = stmt.result.val.split("(")[0].trim();
+    const stmtArgs = stmt.result.val
       .split("(")[1]
       .replace(")", "")[0]
       .split(",")
@@ -234,8 +244,8 @@ const readStr = (input: string): LayoutProps => {
   const givens: StepMeta = makeStepMeta({
     text: (isActive: boolean) => {
       const strs: JSX.Element[] = parsedGivens.map((stmt, idx) => {
-        const stmtType = stmt.val.split("(")[0].trim();
-        const stmtArgs = stmt.val
+        const stmtType = stmt.result.val.split("(")[0].trim();
+        const stmtArgs = stmt.result.val
           .split("(")[1]
           .replace(")", "")[0]
           .split(",")
@@ -271,8 +281,8 @@ const readStr = (input: string): LayoutProps => {
       });
 
       parsedGivens.forEach((stmt) => {
-        const stmtType = stmt.val.split("(")[0].trim();
-        const stmtArgs = stmt.val
+        const stmtType = stmt.result.val.split("(")[0].trim();
+        const stmtArgs = stmt.result.val
           .split("(")[1]
           .replace(")", "")[0]
           .split(",")
@@ -297,14 +307,14 @@ const readStr = (input: string): LayoutProps => {
     highlight: stmtToHighlight(prove),
   });
 
-  parsedSteps.forEach((step, idx) => {
+  parsedGivens.concat(parsedSteps).forEach((step, idx) => {
     if (idx === 0) {
       steps.push(makeStep(step));
     } else {
       steps.push(makeStep(step, steps[idx - 1]));
     }
   });
-  // return steps;
+
   return {
     name: title,
     baseContent,
@@ -325,23 +335,6 @@ const makeStep = (step: ParseStep, prevStep?: StepMeta): StepMeta => {
     highlight: stmtToHighlight(step.result),
   });
 };
-
-/* 
-const step7: StepMeta = makeStepMeta({
-  reason: Reasons.ConverseAltInteriorAngs, // TODO automatic
-  dependsOn: ["6"], // TODO search of prev steps?
-  prevStep: step6, // TODO automatic
-  additions: (props: StepFocusProps) => { // TODO additions + text should be same?
-    ParallelLines.additions(props, ["AC", "BD"]);
-  },
-  text: ParallelLines.text(["AC", "BD"]),
-  highlight: (props: StepProps) => { // TODO how to handle this?
-    EqualAngles.highlight(props, ["CAM", "DBM"], SVGModes.ReliesOn, 2);
-    props.ctx.getSegment("AB").mode(props.frame, SVGModes.ReliesOn);
-  },
-});
-
-*/
 
 const stmtToHighlight = (stmt: ParseStmt) => {
   return (props: StepProps) => {

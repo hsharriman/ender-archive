@@ -1,4 +1,4 @@
-import { LAngle, Obj, TickType } from "../types/types";
+import { LAngle, Obj, Tick, TickStatus, TickType } from "../types/types";
 import { BaseGeometryObject, BaseGeometryProps } from "./BaseGeometryObject";
 import { Point } from "./Point";
 
@@ -13,7 +13,7 @@ export class Angle extends BaseGeometryObject {
   public readonly center: Point;
   public readonly end: Point;
   public id: string;
-  public ticks: Map<string, { type: TickType; num: number }>; // frame to tick
+  public ticks: Map<string, Tick>; // frame to tick
   constructor(props: AngleProps) {
     super(Obj.Angle, props);
     this.start = props.start;
@@ -25,7 +25,7 @@ export class Angle extends BaseGeometryObject {
       `${this.end.label}${this.center.label}${this.start.label}`,
     ];
     this.id = this.getId(Obj.Angle, this.label);
-    this.ticks = new Map<string, { type: TickType; num: number }>();
+    this.ticks = new Map<string, Tick>();
   }
 
   labeled = (): LAngle => {
@@ -56,8 +56,13 @@ export class Angle extends BaseGeometryObject {
     setStyle(eleTick);
   };
 
-  addTick = (frame: string, type: TickType, num: number = 1) => {
-    this.ticks.set(frame, { type, num });
+  addTick = (
+    frame: string,
+    type: TickType,
+    status: TickStatus,
+    num: number = 1
+  ) => {
+    this.ticks.set(frame, { type, num, status });
     return this;
   };
 
@@ -72,4 +77,6 @@ export class Angle extends BaseGeometryObject {
   };
 
   getTick = (frame: string) => this.ticks.get(frame);
+
+  getPrevTick = (frame: string) => this.ticks.get(`${parseInt(frame) - 1}`);
 }

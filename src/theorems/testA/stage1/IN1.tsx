@@ -28,10 +28,7 @@ const baseContent = () => {
     { pt: [14, 9], label: "C", offset: [3, -10] },
   ]);
 
-  ctx.addTriangles([
-    { pts: [A, B, D] },
-    { pts: [B, C, D], rotatePattern: true },
-  ]);
+  ctx.addTriangles([{ pts: "ABD" }, { pts: "BCD", rotatePattern: true }]);
 
   ctx.setAspect(AspectRatio.Landscape);
   return ctx;

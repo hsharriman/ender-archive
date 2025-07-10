@@ -1,4 +1,11 @@
-import { LSegment, Obj, SVGModes, TickType } from "../types/types";
+import {
+  LSegment,
+  Obj,
+  SVGModes,
+  Tick,
+  TickStatus,
+  TickType,
+} from "../types/types";
 import { permutator } from "../utils";
 import { BaseGeometryObject, BaseGeometryProps } from "./BaseGeometryObject";
 import { Point } from "./Point";
@@ -12,7 +19,7 @@ export class Segment extends BaseGeometryObject {
   public readonly p1: Point;
   public readonly p2: Point;
   public readonly id: string;
-  public ticks: Map<string, { type: TickType; num: number }>; // frame to tick
+  public ticks: Map<string, Tick>; // frame to tick
   constructor(props: SegmentProps) {
     super(Obj.Segment, props);
     this.p1 = props.p1;
@@ -24,7 +31,7 @@ export class Segment extends BaseGeometryObject {
         ? `${props.parentFrame}-${this.id}`
         : this.id;
     this.names = permutator([this.p1.label, this.p2.label]);
-    this.ticks = new Map<string, { type: TickType; num: number }>();
+    this.ticks = new Map<string, Tick>();
   }
 
   labeled = (): LSegment => {
@@ -40,8 +47,13 @@ export class Segment extends BaseGeometryObject {
     return this;
   };
 
-  addTick = (frame: string, type: TickType, num: number = 1) => {
-    this.ticks.set(frame, { type, num });
+  addTick = (
+    frame: string,
+    type: TickType,
+    status: TickStatus,
+    num: number = 1
+  ) => {
+    this.ticks.set(frame, { type, num, status });
     return this;
   };
 
@@ -55,6 +67,8 @@ export class Segment extends BaseGeometryObject {
   };
 
   getTick = (frame: string) => this.ticks.get(frame);
+
+  getPrevTick = (frame: string) => this.ticks.get(`${parseInt(frame) - 1}`);
 
   // deprecated
   // TODO used in linkedText, needs a better location? Could just put in linkedText if linkedText knows the id

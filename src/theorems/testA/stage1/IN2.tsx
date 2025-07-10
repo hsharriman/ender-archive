@@ -31,10 +31,7 @@ export const baseContent = () => {
     { pt: [5.5, 9], label: "M", offset: [-5, 6] },
   ]);
 
-  ctx.addTriangles([
-    { pts: [J, M, K] },
-    { pts: [L, M, K], rotatePattern: true },
-  ]);
+  ctx.addTriangles([{ pts: "JMK" }, { pts: "LMK", rotatePattern: true }]);
 
   ctx.setAspect(AspectRatio.Square);
   return ctx;

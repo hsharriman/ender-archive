@@ -38,10 +38,7 @@ const baseContent = () => {
     },
   ]);
 
-  ctx.addTriangles([
-    { pts: [M, Y, Z] },
-    { pts: [M, W, X], rotatePattern: true },
-  ]);
+  ctx.addTriangles([{ pts: "MYZ" }, { pts: "MWX", rotatePattern: true }]);
 
   ctx.addSegments([
     { p1: W, p2: Z },

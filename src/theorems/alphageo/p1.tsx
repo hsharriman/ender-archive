@@ -37,7 +37,7 @@ import { makeStepMeta } from "../utils";
 
 const proofStr = `Title: Prove Triangles Congruent (correct)
 Premises:
-A (x,y) B (x,y) C (x,y) D (x,y) : Points
+A (5.5, 9) B (2, 3) C (5.5, 1) D (9, 3) : Points
 tABC tADC : Triangles
 c(AB,AD) [01]
 c(aBAC,aDAC) [02]
@@ -47,12 +47,18 @@ Auxiliary:
 n/a
 
 Proof Steps:
-reflex() -> c(AC) [03]
+reflex() -> c(AC, AC) [03]
 sas([01], [02], [03]) -> c(tABC,tADC) [04]
 `;
 
 const regexStepMatch = /\[0*(\d+)\]/;
 
+enum ArgType {
+  Angle = "a",
+  Segment = "s",
+  Triangle = "t",
+  Unknown = "?",
+}
 interface ParseStmt {
   idx: number;
   val: string;
@@ -68,6 +74,39 @@ interface ParsePt {
   coords: [number, number];
   label: string;
 }
+
+interface AdditionObj {
+  additions: (props: StepFocusProps) => void;
+  sticks: number;
+  aticks: number;
+}
+
+interface StepObj {
+  step: StepMeta;
+  sticks: number;
+  aticks: number;
+}
+
+interface SplitStmt {
+  stmtType: string;
+  stmtArgs: { type: ArgType; val: string }[];
+}
+
+const isTriangleArg = (s: SplitStmt, idx: number) => {
+  return s.stmtArgs[idx].type === ArgType.Triangle;
+};
+
+const isAngleArg = (s: SplitStmt, idx: number) => {
+  return s.stmtArgs[idx].type === ArgType.Angle;
+};
+
+const isSegmentArg = (s: SplitStmt, idx: number) => {
+  return s.stmtArgs[idx].type === ArgType.Segment;
+};
+
+const isUnknownArg = (s: SplitStmt, idx: number) => {
+  return s.stmtArgs[idx].type === ArgType.Unknown;
+};
 
 // read one statement such as "B,D,E are collinear [02]"
 const parseStmt = (req: string): ParseStmt => {
@@ -133,28 +172,48 @@ const readStep = (line: string): ParseStep => {
 
 // line should contain "Points"
 const readPointSetup = (line: string): ParsePt[] => {
-  const regex = /([A-Za-z])\s*\(\s*(\d+)\s*,\s*(\d+)\s*\)/g;
+  if (!line.includes("Points")) {
+    return [];
+  }
+
+  // Remove the ": Points" suffix and trim
+  const pointsLine = line.replace(": Points", "").trim();
+
+  // Regex to match pattern: <label> (<x>, <y>)
+  const regex = /([A-Za-z])\s*\(\s*([^,]+)\s*,\s*([^)]+)\s*\)/g;
   const result: ParsePt[] = [];
   let match: RegExpExecArray | null;
 
-  while ((match = regex.exec(line)) !== null) {
+  while ((match = regex.exec(pointsLine)) !== null) {
     const label = match[1];
-    const x = parseInt(match[2], 10);
-    const y = parseInt(match[3], 10);
+    const x = parseFloat(match[2]);
+    const y = parseFloat(match[3]);
     result.push({ coords: [x, y], label });
   }
   return result;
 };
 
 const readTriangleSetup = (line: string): string[] => {
-  const regex = /\ba([A-Z]{3})\b/g;
-  const result: string[] = [];
-  let match: RegExpExecArray | null;
-
-  while ((match = regex.exec(line)) !== null) {
-    const label = match[1];
-    result.push(label);
+  if (!line.includes("Triangles")) {
+    return [];
   }
+
+  // Remove the ": Triangles" suffix and trim
+  const trianglesLine = line.replace(": Triangles", "").trim();
+
+  // Split by whitespace and filter out empty strings
+  const triangleParts = trianglesLine
+    .split(/\s+/)
+    .filter((part) => part.length > 0);
+
+  // Extract triangle names by removing the 't' prefix
+  const result: string[] = [];
+  for (const part of triangleParts) {
+    if (part.startsWith("t") && part.length > 1) {
+      result.push(part.substring(1)); // Remove the 't' prefix
+    }
+  }
+
   return result;
 };
 
@@ -165,44 +224,77 @@ const readStr = (input: string): LayoutProps => {
   let prove: ParseStmt = { idx: -1, val: "" };
   const lines = input.split(/\r?\n/);
   const steps: StepMeta[] = [];
-  for (const rawLine in lines) {
-    const line = rawLine.trim();
+
+  console.log("=== PARSING INPUT ===");
+  console.log("Raw input:", input);
+
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i].trim();
+    console.log("Processing line:", line);
     // skip empty lines
     if (line === "") {
       continue;
     } else if (line.toLowerCase().includes("title")) {
       title = line.replace("Title:", "").trim();
+      console.log("Found title:", title);
+      continue;
     } else if (line.toLowerCase().includes("premises")) {
       section = "premises";
+      console.log("Entering PREMISES section");
+      continue;
     } else if (line.toLowerCase().includes("auxiliary")) {
       section = "auxiliary";
+      console.log("Entering AUXILIARY section");
+      continue;
     } else if (line.toLowerCase().includes("proof steps")) {
       section = "proofSteps";
+      console.log("Entering PROOF STEPS section");
+      continue;
     } else if (line.startsWith("->")) {
       prove = parseStmt(line.replace("->", ""));
-    } else if (section === "premises") {
+      console.log("Found prove statement:", prove);
+      continue;
+    }
+
+    if (section === "premises") {
       premises.push(line);
-    } else if (section === "auxiliary") {
+      console.log("Added to premises:", line);
+    } else if (section === "auxiliary" && !line.toLowerCase().includes("n/a")) {
       auxiliary.push(line);
+      console.log("Added to auxiliary:", line);
     } else if (section === "proofSteps") {
       proofSteps.push(line);
+      console.log("Added to proofSteps:", line);
     }
   }
+
+  console.log("=== PARSED SECTIONS ===");
+  console.log("Premises:", premises);
+  console.log("Auxiliary:", auxiliary);
+  console.log("Proof Steps:", proofSteps);
+  console.log("Prove:", prove);
+
   const parsedSteps = proofSteps.map((stepLine) => readStep(stepLine));
   const parsedPoints = premises
     .concat(auxiliary)
-    .filter((line) => line.includes("Points"))
-    .flatMap((line) => readPointSetup(line));
+    .map((line) => readPointSetup(line))
+    .flat();
 
   const parsedTriangles = premises
     .concat(auxiliary)
-    .filter((line) => line.includes("Triangles"))
-    .flatMap((line) => readTriangleSetup(line));
+    .map((line) => readTriangleSetup(line))
+    .flat();
 
   const parsedGivens = premises
     .concat(auxiliary)
     .filter((line) => !line.includes("Points") && !line.includes("Triangles"))
-    .flatMap((line) => parseGivenStmt(line));
+    .map((line) => parseGivenStmt(line));
+
+  console.log("=== PARSED RESULTS ===");
+  console.log("Parsed Steps:", parsedSteps);
+  console.log("Parsed Points:", parsedPoints);
+  console.log("Parsed Triangles:", parsedTriangles);
+  console.log("Parsed Givens:", parsedGivens);
 
   // build stepmeta
   const baseContent = () => {
@@ -222,14 +314,14 @@ const readStr = (input: string): LayoutProps => {
     ctx.setAspect(AspectRatio.Landscape);
     return ctx;
   };
-  // TODO need a function that converts a statement into a stepmeta
 
+  let [numAngTicks, numSegTicks] = [0, 0];
   parsedGivens.forEach((stmt) => {
     // function to read each statement and determine
     const stmtType = stmt.result.val.split("(")[0].trim();
     const stmtArgs = stmt.result.val
       .split("(")[1]
-      .replace(")", "")[0]
+      .replace(")", "")
       .split(",")
       .map((s) => s.trim());
     if (stmtType === "c") {
@@ -244,21 +336,22 @@ const readStr = (input: string): LayoutProps => {
   const givens: StepMeta = makeStepMeta({
     text: (isActive: boolean) => {
       const strs: JSX.Element[] = parsedGivens.map((stmt, idx) => {
-        const stmtType = stmt.result.val.split("(")[0].trim();
-        const stmtArgs = stmt.result.val
-          .split("(")[1]
-          .replace(")", "")[0]
-          .split(",")
-          .map((s) => s.trim());
+        const s = splitStmt(stmt.result);
         let frag: JSX.Element = <></>;
-        if (stmtType === "c") {
+        if (s.stmtType === "c") {
           // TODO more robust type checking
-          if (stmtArgs[0].startsWith("t")) {
-            frag = EqualTriangles.text([stmtArgs[0], stmtArgs[1]])(isActive);
-          } else if (stmtArgs[0].startsWith("a")) {
-            frag = EqualAngles.text([stmtArgs[0], stmtArgs[1]])(isActive);
-          } else if (stmtArgs[0].length === 2) {
-            frag = EqualSegments.text([stmtArgs[0], stmtArgs[1]])(isActive);
+          if (isTriangleArg(s, 0)) {
+            frag = EqualTriangles.text([s.stmtArgs[0].val, s.stmtArgs[1].val])(
+              isActive
+            );
+          } else if (isAngleArg(s, 0)) {
+            frag = EqualAngles.text([s.stmtArgs[0].val, s.stmtArgs[1].val])(
+              isActive
+            );
+          } else if (isSegmentArg(s, 0)) {
+            frag = EqualSegments.text([s.stmtArgs[0].val, s.stmtArgs[1].val])(
+              isActive
+            );
           }
         }
         if (idx < parsedGivens.length - 1) {
@@ -281,35 +374,22 @@ const readStr = (input: string): LayoutProps => {
       });
 
       parsedGivens.forEach((stmt) => {
-        const stmtType = stmt.result.val.split("(")[0].trim();
-        const stmtArgs = stmt.result.val
-          .split("(")[1]
-          .replace(")", "")[0]
-          .split(",")
-          .map((s) => s.trim());
-        if (stmtType === "c") {
-          // TODO more robust type checking
-          if (stmtArgs[0].startsWith("t")) {
-            return EqualTriangles.additions(props, [stmtArgs[0], stmtArgs[1]]);
-          } else if (stmtArgs[0].startsWith("a")) {
-            return EqualAngles.additions(props, [stmtArgs[0], stmtArgs[1]]);
-          } else if (stmtArgs[0].length === 2) {
-            return EqualSegments.additions(props, [stmtArgs[0], stmtArgs[1]]);
-          }
-        }
+        stmtToAdditions(stmt.result)(props);
       });
     },
   });
 
+  let adds = stmtToAdditions(prove);
   const proves: StepMeta = makeStepMeta({
     text: stmtToText(prove),
-    additions: stmtToAdditions(prove),
-    highlight: stmtToHighlight(prove),
+    prevStep: givens,
+    additions: adds,
+    highlight: stmtToHighlight(prove), // TODO highlights refer to previous steps so ticks need to be dealt w more intelligently
   });
 
   parsedGivens.concat(parsedSteps).forEach((step, idx) => {
     if (idx === 0) {
-      steps.push(makeStep(step));
+      steps.push(makeStep(step, givens));
     } else {
       steps.push(makeStep(step, steps[idx - 1]));
     }
@@ -326,11 +406,12 @@ const readStr = (input: string): LayoutProps => {
 };
 
 const makeStep = (step: ParseStep, prevStep?: StepMeta): StepMeta => {
+  const adds = stmtToAdditions(step.result);
   return makeStepMeta({
     reason: ReasonsMap.get(step.reason), // TODO convert to Reasons
     dependsOn: step.deps.map((dep) => dep.toString()),
     prevStep: prevStep,
-    additions: stmtToAdditions(step.result),
+    additions: adds,
     text: stmtToText(step.result),
     highlight: stmtToHighlight(step.result),
   });
@@ -338,77 +419,83 @@ const makeStep = (step: ParseStep, prevStep?: StepMeta): StepMeta => {
 
 const stmtToHighlight = (stmt: ParseStmt) => {
   return (props: StepProps) => {
-    const stmtType = stmt.val.split("(")[0].trim();
-    const stmtArgs = stmt.val
-      .split("(")[1]
-      .replace(")", "")[0]
-      .split(",")
-      .map((s) => s.trim());
-    if (stmtType === "c") {
+    const s = splitStmt(stmt);
+    if (s.stmtType === "c") {
       // TODO more robust type checking
-      if (stmtArgs[0].startsWith("t")) {
+      if (isTriangleArg(s, 0)) {
         CongruentTriangles.congruentLabel(
           props,
-          [stmtArgs[0], stmtArgs[1]],
+          [s.stmtArgs[0].val, s.stmtArgs[1].val],
           SVGModes.ReliesOn
         );
-      } else if (stmtArgs[0].startsWith("a")) {
+      } else if (isAngleArg(s, 0)) {
         return EqualAngles.highlight(
           props,
-          [stmtArgs[0], stmtArgs[1]],
+          [s.stmtArgs[0].val, s.stmtArgs[1].val],
           SVGModes.ReliesOn
         );
-      } else if (stmtArgs[0].length === 2) {
+      } else if (isSegmentArg(s, 0)) {
         return EqualSegments.highlight(
           props,
-          [stmtArgs[0], stmtArgs[1]],
+          [s.stmtArgs[0].val, s.stmtArgs[1].val],
           SVGModes.ReliesOn
         );
       }
-    } else if (stmtType === "reflex") {
+    } else if (s.stmtType === "reflex") {
       return EqualSegments.highlight(
         props,
-        [stmtArgs[0], stmtArgs[1]],
+        [s.stmtArgs[0].val, s.stmtArgs[0].val],
         SVGModes.ReliesOn
       );
-    } else if (stmtType === "sas") {
+    } else if (s.stmtType === "sas") {
       return CongruentTriangles.congruentLabel(
         props,
-        [stmtArgs[0], stmtArgs[1]],
+        [s.stmtArgs[0].val, s.stmtArgs[1].val],
         SVGModes.ReliesOn
       );
     }
   };
 };
 
-const stmtToAdditions = (stmt: ParseStmt) => {
+const stmtToAdditions = (
+  stmt: ParseStmt
+): ((props: StepFocusProps) => void) => {
   return (props: StepFocusProps) => {
-    const stmtType = stmt.val.split("(")[0].trim();
-    const stmtArgs = stmt.val
-      .split("(")[1]
-      .replace(")", "")[0]
-      .split(",")
-      .map((s) => s.trim());
-    if (stmtType === "c") {
+    const s = splitStmt(stmt);
+    if (s.stmtType === "c") {
       // TODO more robust type checking
-      if (stmtArgs[0].startsWith("t")) {
+      if (isTriangleArg(s, 0)) {
         return CongruentTriangles.congruentLabel(
           props,
-          [stmtArgs[0], stmtArgs[1]],
+          [s.stmtArgs[0].val, s.stmtArgs[1].val],
           props.mode
         );
-      } else if (stmtArgs[0].startsWith("a")) {
-        return EqualAngles.additions(props, [stmtArgs[0], stmtArgs[1]]);
-      } else if (stmtArgs[0].length === 2) {
-        return EqualSegments.additions(props, [stmtArgs[0], stmtArgs[1]]);
+      } else if (isAngleArg(s, 0)) {
+        props.ctx.addAngTickCount();
+        return EqualAngles.additions(
+          props,
+          [s.stmtArgs[0].val, s.stmtArgs[1].val],
+          props.ctx.getAngTickCount()
+        );
+      } else if (isSegmentArg(s, 0)) {
+        props.ctx.addSegTickCount();
+        return EqualSegments.additions(
+          props,
+          [s.stmtArgs[0].val, s.stmtArgs[1].val],
+          props.ctx.getSegTickCount()
+        );
       }
-    } else if (stmtType === "reflex") {
-      // TODO numTicks auto-detect
-      return EqualSegments.additions(props, [stmtArgs[0], stmtArgs[1]]);
-    } else if (stmtType === "sas") {
+    } else if (s.stmtType === "reflex") {
+      props.ctx.addSegTickCount();
+      return EqualSegments.additions(
+        props,
+        [s.stmtArgs[0].val, s.stmtArgs[0].val],
+        props.ctx.getSegTickCount()
+      );
+    } else if (s.stmtType === "sas") {
       return CongruentTriangles.congruentLabel(
         props,
-        [stmtArgs[0], stmtArgs[1]],
+        [s.stmtArgs[0].val, s.stmtArgs[1].val],
         props.mode
       );
     }
@@ -417,28 +504,58 @@ const stmtToAdditions = (stmt: ParseStmt) => {
 
 const stmtToText = (stmt: ParseStmt) => {
   return (isActive: boolean) => {
-    const stmtType = stmt.val.split("(")[0].trim();
-    const stmtArgs = stmt.val
-      .split("(")[1]
-      .replace(")", "")[0]
-      .split(",")
-      .map((s) => s.trim());
+    const s = splitStmt(stmt);
     let frag: JSX.Element = <></>;
-    if (stmtType === "c") {
+    if (s.stmtType === "c") {
       // TODO more robust type checking
-      if (stmtArgs[0].startsWith("t")) {
-        frag = EqualTriangles.text([stmtArgs[0], stmtArgs[1]])(isActive);
-      } else if (stmtArgs[0].startsWith("a")) {
-        frag = EqualAngles.text([stmtArgs[0], stmtArgs[1]])(isActive);
-      } else if (stmtArgs[0].length === 2) {
-        frag = EqualSegments.text([stmtArgs[0], stmtArgs[1]])(isActive);
+      if (isTriangleArg(s, 0)) {
+        frag = EqualTriangles.text([s.stmtArgs[0].val, s.stmtArgs[1].val])(
+          isActive
+        );
+      } else if (isAngleArg(s, 0)) {
+        frag = EqualAngles.text([s.stmtArgs[0].val, s.stmtArgs[1].val])(
+          isActive
+        );
+      } else if (isSegmentArg(s, 0)) {
+        frag = EqualSegments.text([s.stmtArgs[0].val, s.stmtArgs[1].val])(
+          isActive
+        );
       }
-    } else if (stmtType === "reflex") {
-      return EqualSegments.text([stmtArgs[0], stmtArgs[1]])(isActive);
-    } else if (stmtType === "sas") {
-      return EqualTriangles.text([stmtArgs[0], stmtArgs[1]])(isActive);
+    } else if (s.stmtType === "reflex") {
+      frag = EqualSegments.text([s.stmtArgs[0].val, s.stmtArgs[0].val])(
+        isActive
+      );
+    } else if (s.stmtType === "sas") {
+      frag = EqualTriangles.text([s.stmtArgs[0].val, s.stmtArgs[1].val])(
+        isActive
+      );
     }
     return frag;
+  };
+};
+
+const splitStmt = (stmt: ParseStmt): SplitStmt => {
+  const stmtType = stmt.val.split("(")[0].trim();
+  const stmtArgs = stmt.val
+    .split("(")[1]
+    .replace(")", "")
+    .split(",")
+    .map((s) => s.trim());
+
+  const args = stmtArgs.map((s) => {
+    if (s.startsWith("a") && s.length === 4) {
+      return { type: ArgType.Angle, val: s.substring(1) };
+    } else if (s.startsWith("t") && s.length === 4) {
+      return { type: ArgType.Triangle, val: s.substring(1) };
+    } else if (s.length === 2) {
+      return { type: ArgType.Segment, val: s };
+    } else {
+      return { type: ArgType.Unknown, val: s };
+    }
+  });
+  return {
+    stmtType,
+    stmtArgs: args,
   };
 };
 

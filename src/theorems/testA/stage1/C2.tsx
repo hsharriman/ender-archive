@@ -44,10 +44,7 @@ export const baseContent = () => {
     },
   ]);
 
-  ctx.addTriangles([
-    { pts: [A, B, D] },
-    { pts: [C, B, D], rotatePattern: true },
-  ]);
+  ctx.addTriangles([{ pts: "ABD" }, { pts: "CBD", rotatePattern: true }]);
 
   ctx.setAspect(AspectRatio.Square);
   return ctx;

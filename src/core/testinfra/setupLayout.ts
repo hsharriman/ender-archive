@@ -41,9 +41,11 @@ export const staticLayout = (
         pageNum: -1,
         givenText: proofMeta.givens.staticText(),
         provesText: proofMeta.proves.staticText(),
-        questions: proofMeta.questions.concat(
-          fisherYates(proofMeta.shuffleQuestions, rand)
-        ),
+        questions: proofMeta.questions
+          ? proofMeta.questions.concat(
+              fisherYates(proofMeta.shuffleQuestions!, rand)
+            )
+          : [],
         name: proofMeta.name,
       },
     },
@@ -121,9 +123,11 @@ export const interactiveLayout = (
         reasonMap: reasonMap,
         linkedTexts: linkedTexts,
         pageNum: -1,
-        questions: proofMeta.questions.concat(
-          fisherYates(proofMeta.shuffleQuestions, rand)
-        ),
+        questions: proofMeta.questions
+          ? proofMeta.questions.concat(
+              fisherYates(proofMeta.shuffleQuestions!, rand)
+            )
+          : [],
         name: proofMeta.name,
         highlightCtx: highlightCtx.getCtx(),
         additionCtx: additionCtx.getCtx(),

@@ -33,6 +33,11 @@ export enum Obj {
   SimilarTick = "similartick",
 }
 
+export enum TickStatus {
+  Unmet = "unmet",
+  Correct = "correct",
+}
+
 export type TickType =
   | Obj.ParallelTick
   | Obj.EqualLengthTick
@@ -40,6 +45,12 @@ export type TickType =
   | Obj.HiddenTick
   | Obj.SimilarTick
   | Obj.RightTick;
+
+export interface Tick {
+  type: TickType;
+  num: number;
+  status: TickStatus;
+}
 
 export enum SVGModes {
   Hidden = "hidden",

@@ -28,10 +28,7 @@ export const baseContent = () => {
     { pt: [14, 2], label: "K", offset: [0, -17] },
     { pt: [14, 9], label: "N", offset: [8, 0] },
   ]);
-  ctx.addTriangles([
-    { pts: [L, M, K] },
-    { pts: [K, N, M], rotatePattern: true },
-  ]);
+  ctx.addTriangles([{ pts: "LMK" }, { pts: "KNM", rotatePattern: true }]);
 
   // for mini figures
   ctx.addAngles([

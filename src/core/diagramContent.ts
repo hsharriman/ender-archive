@@ -16,6 +16,8 @@ export interface DiagramContent {
   frames: string[];
   collinear: Set<string>;
   deps: Map<string, Set<string>>;
+  aticks: number;
+  sticks: number;
   aspect: AspectRatio;
 }
 
@@ -36,6 +38,8 @@ export class Content {
       rectangles: [],
       frames: [],
       deps: new Map(),
+      aticks: 0,
+      sticks: 0,
       aspect: AspectRatio.Square,
     };
   }
@@ -49,6 +53,22 @@ export class Content {
 
   getReliesOn = () => {
     return this.ctx.deps;
+  };
+
+  addAngTickCount = () => {
+    this.ctx.aticks = this.ctx.aticks + 1;
+  };
+
+  addSegTickCount = () => {
+    this.ctx.sticks = this.ctx.sticks + 1;
+  };
+
+  getAngTickCount = () => {
+    return this.ctx.aticks;
+  };
+
+  getSegTickCount = () => {
+    return this.ctx.sticks;
   };
 
   addFrame = (name: string) => {

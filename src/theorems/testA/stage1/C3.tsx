@@ -48,10 +48,7 @@ export const baseContent = () => {
     },
   ]);
 
-  ctx.addTriangles([
-    { pts: [Q, P, R] },
-    { pts: [R, M, N], rotatePattern: true },
-  ]);
+  ctx.addTriangles([{ pts: "QPR" }, { pts: "RMN", rotatePattern: true }]);
 
   // for given step:
   ctx.addAngles([

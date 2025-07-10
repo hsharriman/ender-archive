@@ -47,10 +47,10 @@ export const baseContent = () => {
   );
 
   ctx.addTriangles([
-    { pts: [A, B, E] },
-    { pts: [B, E, C] },
-    { pts: [D, E, C] },
-    { pts: [G, E, C] },
+    { pts: "ABE" },
+    { pts: "BEC" },
+    { pts: "DEC" },
+    { pts: "GEC" },
   ]);
 
   // for given step:

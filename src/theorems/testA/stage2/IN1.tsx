@@ -38,10 +38,10 @@ export const baseContent = () => {
   ]);
 
   ctx.addTriangles([
-    { pts: [L, P, S] },
-    { pts: [U, P, S], rotatePattern: true },
-    { pts: [L, N, U], rotatePattern: true },
-    { pts: [U, Q, L] },
+    { pts: "LPS" },
+    { pts: "UPS", rotatePattern: true },
+    { pts: "LNU", rotatePattern: true },
+    { pts: "UQL" },
   ]);
 
   ctx.setAspect(AspectRatio.Square);

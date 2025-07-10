@@ -36,10 +36,10 @@ const baseContent = () => {
   ]);
 
   ctx.addTriangles([
-    { pts: [A, B, F] },
-    { pts: [A, B, D], rotatePattern: true },
-    { pts: [B, C, D] },
-    { pts: [B, C, G], rotatePattern: true },
+    { pts: "ABF" },
+    { pts: "ABD", rotatePattern: true },
+    { pts: "BCD" },
+    { pts: "BCG", rotatePattern: true },
   ]);
 
   ctx.setAspect(AspectRatio.Square);

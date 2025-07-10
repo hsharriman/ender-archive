@@ -137,8 +137,8 @@ const baseTriangles = () => {
       offset: c[2],
     })
   );
-  ctx.addTriangle({ pts: [A, B, C] });
-  ctx.addTriangle({ pts: [D, E, F] });
+  ctx.addTriangle({ pts: "ABC" });
+  ctx.addTriangle({ pts: "DEF" });
 
   ctx.addFrame("given");
   ctx.getTriangle("ABC").mode("given", SVGModes.Default);
@@ -163,7 +163,7 @@ export const hl = () => {
       offset: c[2],
     })
   );
-  ctx.addTriangles([{ pts: [A, B, C] }, { pts: [D, E, F] }]);
+  ctx.addTriangles([{ pts: "ABC" }, { pts: "DEF" }]);
 
   ctx.addFrame("given");
   ctx.getTriangle("ABC").mode("given", SVGModes.Default);

@@ -205,6 +205,9 @@ export class ReliesOn extends React.Component<ReliesOnProps> {
     if (dependsOn) {
       const dims = this.vertDists();
 
+      if (dims.length === 0) {
+        return <></>;
+      }
       let lastBottom = dims[0].b;
       const svgs = dims.map((d, i) => {
         if (i === dims.length - 1) {

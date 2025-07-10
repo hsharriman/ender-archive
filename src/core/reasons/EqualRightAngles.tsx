@@ -1,5 +1,6 @@
 import { StepFocusProps, StepProps } from "../types/stepTypes";
 import { Obj, SVGModes } from "../types/types";
+import { highlightAngleReason } from "../utils";
 import { BaseAngle } from "./BaseAngle";
 import { RightAngle } from "./RightAngle";
 
@@ -25,8 +26,7 @@ export class EqualRightAngles {
     [a1, a2]: [string, string],
     mode: SVGModes
   ) => {
-    const { ctx, frame } = props;
-    ctx.getAngle(a1).addTick(frame, Obj.RightTick).mode(frame, mode);
-    ctx.getAngle(a2).addTick(frame, Obj.RightTick).mode(frame, mode);
+    highlightAngleReason(props, a1, mode, Obj.RightTick);
+    highlightAngleReason(props, a2, mode, Obj.RightTick);
   };
 }

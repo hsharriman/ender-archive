@@ -47,9 +47,9 @@ export const baseContent = () => {
   ]);
 
   ctx.addTriangles([
-    { pts: [E, F, J] },
-    { pts: [J, G, H], rotatePattern: true },
-    { pts: [F, G, J] },
+    { pts: "EFJ" },
+    { pts: "JGH", rotatePattern: true },
+    { pts: "FGJ" },
   ]);
 
   // for mini figures

@@ -1,6 +1,7 @@
 import { resizedStrs, segmentStr } from "../geometryText";
 import { StepFocusProps, StepProps } from "../types/stepTypes";
 import { Obj, SVGModes } from "../types/types";
+import { highlightSegmentReason, tickStatusFromMode } from "../utils";
 
 export class ParallelLines {
   static additions = (
@@ -10,11 +11,21 @@ export class ParallelLines {
   ) => {
     props.ctx
       .getSegment(s1)
-      .addTick(props.frame, Obj.ParallelTick, numTicks)
+      .addTick(
+        props.frame,
+        Obj.ParallelTick,
+        tickStatusFromMode(props.mode),
+        numTicks
+      )
       .mode(props.frame, props.mode);
     props.ctx
       .getSegment(s2)
-      .addTick(props.frame, Obj.ParallelTick, numTicks)
+      .addTick(
+        props.frame,
+        Obj.ParallelTick,
+        tickStatusFromMode(props.mode),
+        numTicks
+      )
       .mode(props.frame, props.mode);
   };
   static text =
@@ -31,10 +42,10 @@ export class ParallelLines {
   static highlight = (
     props: StepProps,
     [s1, s2]: [string, string],
-    mode: SVGModes
+    mode: SVGModes,
+    num: number = 1
   ) => {
-    const { ctx, frame } = props;
-    ctx.getSegment(s1).addTick(frame, Obj.ParallelTick).mode(frame, mode);
-    ctx.getSegment(s2).addTick(frame, Obj.ParallelTick).mode(frame, mode);
+    highlightSegmentReason(props, s1, mode, Obj.ParallelTick, num);
+    highlightSegmentReason(props, s2, mode, Obj.ParallelTick, num);
   };
 }

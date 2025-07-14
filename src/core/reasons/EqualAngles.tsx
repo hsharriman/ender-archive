@@ -1,7 +1,7 @@
 import { makeStepMeta } from "../../theorems/utils";
 import { angleStr, resizedStrs } from "../geometryText";
 import { StepFocusProps, StepMeta, StepProps } from "../types/stepTypes";
-import { Obj, Reason, SVGModes } from "../types/types";
+import { Obj, Reason, SVGModes, TickStatus } from "../types/types";
 import { highlightAngleReason, tickStatusFromMode } from "../utils";
 
 export class EqualAngles {
@@ -12,12 +12,18 @@ export class EqualAngles {
   ) => {
     const a1a = props.ctx.getAngle(a1);
     const a2a = props.ctx.getAngle(a2);
+
+    const lastTick = a1a.getPrevTick(props.frame);
+    const lastTick2 = a2a.getPrevTick(props.frame);
+
     a1a
       .addTick(
         props.frame,
         Obj.EqualAngleTick,
         tickStatusFromMode(props.mode),
-        numTicks
+        lastTick && lastTick.status === TickStatus.Correct
+          ? lastTick.num
+          : numTicks
       )
       .mode(props.frame, props.mode);
     a2a
@@ -25,7 +31,9 @@ export class EqualAngles {
         props.frame,
         Obj.EqualAngleTick,
         tickStatusFromMode(props.mode),
-        numTicks
+        lastTick2 && lastTick2.status === TickStatus.Correct
+          ? lastTick2.num
+          : numTicks
       )
       .mode(props.frame, props.mode);
   };

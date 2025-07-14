@@ -4,6 +4,9 @@
   "version": "0.1.0",
   "private": true,
   "dependencies": {
+    "@lezer/common": "^1.2.3",
+    "@lezer/generator": "^1.8.0",
+    "@lezer/lr": "^1.4.2",
     "@testing-library/jest-dom": "^5.17.0",
     "@testing-library/react": "^13.4.0",
     "@testing-library/user-event": "^13.5.0",
@@ -11,6 +14,7 @@
     "@types/node": "^16.18.71",
     "@types/react": "^18.2.48",
     "@types/react-dom": "^18.2.18",
+    "moo": "^0.5.2",
     "paper": "^0.12.17",
     "rand-seed": "^2.1.7",
     "react": "^18.2.0",

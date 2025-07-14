@@ -62,6 +62,7 @@ export class Angle extends BaseGeometryObject {
     status: TickStatus,
     num: number = 1
   ) => {
+    console.log("addTick", frame, type, status, num);
     this.ticks.set(frame, { type, num, status });
     return this;
   };

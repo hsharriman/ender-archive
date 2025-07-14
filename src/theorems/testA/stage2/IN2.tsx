@@ -19,7 +19,7 @@ import {
   StepMeta,
   StepProps,
 } from "../../../core/types/stepTypes";
-import { LayoutProps, Obj, SVGModes } from "../../../core/types/types";
+import { LayoutProps, SVGModes } from "../../../core/types/types";
 import { Reasons } from "../../reasons";
 import { makeStepMeta } from "../../utils";
 
@@ -163,14 +163,15 @@ const step8: StepMeta = makeStepMeta({
   highlight: (props: StepProps) => {
     const { ctx, frame } = props;
     ctx.getSegment("YX").mode(frame, SVGModes.ReliesOn);
-    ctx
-      .getAngle("MYZ")
-      .addTick(frame, Obj.EqualAngleTick, 2)
-      .mode(frame, SVGModes.ReliesOn);
-    ctx
-      .getAngle("MXW")
-      .addTick(frame, Obj.EqualAngleTick, 2)
-      .mode(frame, SVGModes.Inconsistent);
+    EqualAngles.highlight(props, ["MYZ", "MXW"], SVGModes.Inconsistent, 2);
+    //   ctx
+    //     .getAngle("MYZ")
+    //     .addTick(frame, Obj.EqualAngleTick, 2)
+    //     .mode(frame, SVGModes.ReliesOn);
+    //   ctx
+    //     .getAngle("MXW")
+    //     .addTick(frame, Obj.EqualAngleTick, 2)
+    //     .mode(frame, SVGModes.Inconsistent);
   },
 });
 

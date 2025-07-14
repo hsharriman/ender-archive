@@ -1,13 +1,19 @@
 import { resizedStrs, segmentStr } from "../geometryText";
 import { StepFocusProps, StepProps } from "../types/stepTypes";
 import { Obj, SVGModes } from "../types/types";
+import { tickStatusFromMode } from "../utils";
 import { EqualSegments } from "./EqualSegments";
 
 export class Reflexive {
   static additions = (props: StepFocusProps, s: string, num = 1) => {
     props.ctx
       .getSegment(s)
-      .addTick(props.frame, Obj.EqualLengthTick, num)
+      .addTick(
+        props.frame,
+        Obj.EqualLengthTick,
+        tickStatusFromMode(props.mode),
+        num
+      )
       .mode(props.frame, props.mode);
   };
   static text = (s: string) => (isActive: boolean) => {

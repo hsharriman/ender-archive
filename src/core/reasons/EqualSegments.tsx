@@ -2,7 +2,7 @@ import { makeStepMeta } from "../../theorems/utils";
 import { resizedStrs, segmentStr } from "../geometryText";
 import { StepFocusProps, StepMeta, StepProps } from "../types/stepTypes";
 import { Obj, Reason, SVGModes } from "../types/types";
-import { tickStatusFromMode } from "../utils";
+import { highlightSegmentReason, tickStatusFromMode } from "../utils";
 
 export class EqualSegments {
   static additions = (
@@ -46,29 +46,8 @@ export class EqualSegments {
     mode: SVGModes,
     num: number = 1
   ) => {
-    const { ctx, frame } = props;
-    // instead of adding a tick by default, should check state of previous frame
-    const tick1 = ctx.getSegment(s1).getPrevTick(frame);
-    const tick2 = ctx.getSegment(s2).getPrevTick(frame);
-    // if no tick, add a new tick using global counter
-    ctx
-      .getSegment(s1)
-      .addTick(
-        frame,
-        Obj.EqualLengthTick,
-        tickStatusFromMode(mode),
-        tick1 ? tick1.num : num
-      )
-      .mode(frame, mode);
-    ctx
-      .getSegment(s2)
-      .addTick(
-        frame,
-        Obj.EqualLengthTick,
-        tickStatusFromMode(mode),
-        tick2 ? tick2.num : num
-      )
-      .mode(frame, mode);
+    highlightSegmentReason(props, s1, mode, Obj.EqualLengthTick, num);
+    highlightSegmentReason(props, s2, mode, Obj.EqualLengthTick, num);
   };
 }
 

@@ -5,12 +5,13 @@ import { CongruentTriangles } from "../../core/reasons/CongruentTriangles";
 import { EqualAngles } from "../../core/reasons/EqualAngles";
 import { EqualSegments } from "../../core/reasons/EqualSegments";
 import { EqualTriangles } from "../../core/reasons/EqualTriangles";
+import { Reflexive } from "../../core/reasons/Reflexive";
 import {
   StepFocusProps,
   StepMeta,
   StepProps,
 } from "../../core/types/stepTypes";
-import { LayoutProps, SVGModes } from "../../core/types/types";
+import { LayoutProps, SVGModes, TickStatus } from "../../core/types/types";
 import { ReasonsMap } from "../reasons";
 import { makeStepMeta } from "../utils";
 
@@ -47,7 +48,7 @@ Auxiliary:
 n/a
 
 Proof Steps:
-reflex() -> c(AC, AC) [03]
+reflex() -> reflex(AC) [03]
 sas([01], [02], [03]) -> c(tABC,tADC) [04]
 `;
 
@@ -137,8 +138,8 @@ const readStep = (line: string): ParseStep => {
   let reason = "";
   let deps: number[] = [];
 
-  // Check if the format is reason([01], [02], [03])
-  const reasonMatch = req.match(/^(\w+)\(([^)]+)\)$/);
+  // Check if the format is reason([01], [02], [03]) or reason()
+  const reasonMatch = req.match(/^(\w+)\(([^)]*)\)$/);
   if (reasonMatch) {
     reason = reasonMatch[1]; // "sas"
     const depsStr = reasonMatch[2]; // "[01], [02], [03]"
@@ -429,24 +430,38 @@ const stmtToHighlight = (stmt: ParseStmt) => {
           SVGModes.ReliesOn
         );
       } else if (isAngleArg(s, 0)) {
+        // if angles already have tick marks of type Correct, then reuse those. otherwise, add a tick\
+        const lastTick = props.ctx
+          .getAngle(s.stmtArgs[0].val)
+          .getPrevTick(props.frame);
+        console.log(s.stmtArgs[0].val, "lastTick", props.frame, lastTick);
+        const isCorrect = lastTick && lastTick.status === TickStatus.Correct;
+        if (!isCorrect) {
+          props.ctx.addAngTickCount();
+        }
         return EqualAngles.highlight(
           props,
           [s.stmtArgs[0].val, s.stmtArgs[1].val],
-          SVGModes.ReliesOn
+          SVGModes.ReliesOn,
+          isCorrect ? lastTick.num : props.ctx.getAngTickCount()
         );
       } else if (isSegmentArg(s, 0)) {
+        const lastTick = props.ctx
+          .getSegment(s.stmtArgs[0].val)
+          .getPrevTick(props.frame);
+        const isCorrect = lastTick && lastTick.status === TickStatus.Correct;
+        if (!isCorrect) {
+          props.ctx.addSegTickCount();
+        }
         return EqualSegments.highlight(
           props,
           [s.stmtArgs[0].val, s.stmtArgs[1].val],
-          SVGModes.ReliesOn
+          SVGModes.ReliesOn,
+          isCorrect ? lastTick.num : props.ctx.getSegTickCount()
         );
       }
     } else if (s.stmtType === "reflex") {
-      return EqualSegments.highlight(
-        props,
-        [s.stmtArgs[0].val, s.stmtArgs[0].val],
-        SVGModes.ReliesOn
-      );
+      return Reflexive.highlight(props, s.stmtArgs[0].val, SVGModes.ReliesOn);
     } else if (s.stmtType === "sas") {
       return CongruentTriangles.congruentLabel(
         props,
@@ -471,13 +486,34 @@ const stmtToAdditions = (
           props.mode
         );
       } else if (isAngleArg(s, 0)) {
-        props.ctx.addAngTickCount();
+        // if angles already have tick marks of type Correct, then reuse those. otherwise, add a tick\
+        const lastTick = props.ctx
+          .getAngle(s.stmtArgs[0].val)
+          .getPrevTick(props.frame);
+        console.log(s.stmtArgs[0].val, "lastTick", props.frame, lastTick);
+        const isCorrect = lastTick && lastTick.status === TickStatus.Correct;
+        if (!isCorrect) {
+          props.ctx.addAngTickCount();
+        }
         return EqualAngles.additions(
           props,
           [s.stmtArgs[0].val, s.stmtArgs[1].val],
-          props.ctx.getAngTickCount()
+          isCorrect ? lastTick.num : props.ctx.getAngTickCount()
         );
       } else if (isSegmentArg(s, 0)) {
+        const lastTick = props.ctx
+          .getSegment(s.stmtArgs[0].val)
+          .getPrevTick(props.frame);
+        const isCorrect = lastTick && lastTick.status === TickStatus.Correct;
+        if (!isCorrect) {
+          props.ctx.addSegTickCount();
+        }
+        return EqualSegments.additions(
+          props,
+          [s.stmtArgs[0].val, s.stmtArgs[1].val],
+          isCorrect ? lastTick.num : props.ctx.getSegTickCount()
+        );
+      } else {
         props.ctx.addSegTickCount();
         return EqualSegments.additions(
           props,
@@ -487,9 +523,9 @@ const stmtToAdditions = (
       }
     } else if (s.stmtType === "reflex") {
       props.ctx.addSegTickCount();
-      return EqualSegments.additions(
+      return Reflexive.additions(
         props,
-        [s.stmtArgs[0].val, s.stmtArgs[0].val],
+        s.stmtArgs[0].val,
         props.ctx.getSegTickCount()
       );
     } else if (s.stmtType === "sas") {
@@ -522,9 +558,7 @@ const stmtToText = (stmt: ParseStmt) => {
         );
       }
     } else if (s.stmtType === "reflex") {
-      frag = EqualSegments.text([s.stmtArgs[0].val, s.stmtArgs[0].val])(
-        isActive
-      );
+      frag = Reflexive.text(s.stmtArgs[0].val)(isActive);
     } else if (s.stmtType === "sas") {
       frag = EqualTriangles.text([s.stmtArgs[0].val, s.stmtArgs[1].val])(
         isActive

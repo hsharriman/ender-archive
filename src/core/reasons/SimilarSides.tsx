@@ -1,7 +1,8 @@
 import { makeStepMeta } from "../../theorems/utils";
-import { comma, resizedStrs, segmentStr, strs } from "../geometryText";
+import { comma, segmentStr, strs } from "../geometryText";
 import { StepFocusProps, StepMeta, StepProps } from "../types/stepTypes";
 import { Obj, Reason, SVGModes } from "../types/types";
+import { highlightSegmentReason, tickStatusFromMode } from "../utils";
 import { EqualSegments } from "./EqualSegments";
 
 export class SimilarSides {
@@ -12,11 +13,21 @@ export class SimilarSides {
   ) => {
     props.ctx
       .getSegment(s1)
-      .addTick(props.frame, Obj.EqualLengthTick, numTicks)
+      .addTick(
+        props.frame,
+        Obj.SimilarTick,
+        tickStatusFromMode(props.mode),
+        numTicks
+      )
       .mode(props.frame, props.mode);
     props.ctx
       .getSegment(s2)
-      .addTick(props.frame, Obj.EqualLengthTick, numTicks)
+      .addTick(
+        props.frame,
+        Obj.SimilarTick,
+        tickStatusFromMode(props.mode),
+        numTicks
+      )
       .mode(props.frame, props.mode);
   };
   static text =
@@ -40,15 +51,8 @@ export class SimilarSides {
     mode: SVGModes,
     num: number = 1
   ) => {
-    const { ctx, frame } = props;
-    ctx
-      .getSegment(s1)
-      .addTick(frame, Obj.EqualLengthTick, num)
-      .mode(frame, mode);
-    ctx
-      .getSegment(s2)
-      .addTick(frame, Obj.EqualLengthTick, num)
-      .mode(frame, mode);
+    highlightSegmentReason(props, s1, mode, Obj.SimilarTick, num);
+    highlightSegmentReason(props, s2, mode, Obj.SimilarTick, num);
   };
 }
 

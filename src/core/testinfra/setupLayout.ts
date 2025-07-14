@@ -27,7 +27,8 @@ export const staticLayout = (
     if (step.reason.body !== "" && step.reason.title !== Reasons.Given.title) {
       reasons.push(step.reason);
     }
-    const s = ctx.addFrame(`s${i + 1}`);
+    // const s = ctx.addFrame(`s${i + 1}`);
+    const s = ctx.addFrame(i.toString());
     step.diagram(ctx, s);
   });
   return {
@@ -87,8 +88,10 @@ export const interactiveLayout = (
   let prevStep = proofMeta.givens;
   proofMeta.steps.forEach((step, i) => {
     let textMeta = {};
-    const s = ctx.addFrame(`s${i + 1}`);
-    additionCtx.addFrame(`s${i + 1}`);
+    // const s = ctx.addFrame(`s${i + 1}`);
+    const s = ctx.addFrame(i.toString());
+    additionCtx.addFrame(i.toString());
+    // additionCtx.addFrame(`s${i + 1}`);
     step.unfocused({ ctx, frame: s });
 
     step.additions({ ctx: additionCtx, frame: s, mode: SVGModes.Derived });
@@ -100,7 +103,8 @@ export const interactiveLayout = (
     }
     // setup highlighting for interactive diagrams
     if (step.highlight) {
-      highlightCtx.addFrame(`s${i + 1}`);
+      // highlightCtx.addFrame(`s${i + 1}`);
+      highlightCtx.addFrame(i.toString());
       step.highlight({ ctx: highlightCtx, frame: s });
     }
 

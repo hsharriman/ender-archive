@@ -1,6 +1,7 @@
 import { makeStepMeta } from "../../theorems/utils";
 import { StepFocusProps, StepMeta } from "../types/stepTypes";
 import { Obj, Reason } from "../types/types";
+import { tickStatusFromMode } from "../utils";
 import { BaseAngle } from "./BaseAngle";
 
 export class RightAngle {
@@ -8,7 +9,7 @@ export class RightAngle {
   static additions = (props: StepFocusProps, a: string) => {
     props.ctx
       .getAngle(a)
-      .addTick(props.frame, Obj.RightTick)
+      .addTick(props.frame, Obj.RightTick, tickStatusFromMode(props.mode))
       .mode(props.frame, props.mode);
   };
   static text = (a: string) => (isActive: boolean) => {

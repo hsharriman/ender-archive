@@ -40,6 +40,21 @@ export const highlightAngleReason = (
     .mode(frame, mode);
 };
 
+export const highlightSegmentReason = (
+  props: StepProps,
+  label: string,
+  mode: SVGModes,
+  tickType: TickType,
+  num: number = 1
+) => {
+  const { ctx, frame } = props;
+  const tick1 = ctx.getSegment(label).getPrevTick(frame);
+  ctx
+    .getSegment(label)
+    .addTick(frame, tickType, tickStatusFromMode(mode), tick1 ? tick1.num : num)
+    .mode(frame, mode);
+};
+
 // https://stackoverflow.com/questions/9960908/permutations-in-javascript
 export const permutator = (inputArr: string[]): string[] => {
   let result: string[] = [];

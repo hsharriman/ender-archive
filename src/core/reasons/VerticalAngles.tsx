@@ -1,5 +1,6 @@
 import { StepFocusProps, StepProps } from "../types/stepTypes";
 import { Obj, SVGModes } from "../types/types";
+import { tickStatusFromMode } from "../utils";
 import { EqualAngles } from "./EqualAngles";
 
 export interface VerticalAnglesProps {
@@ -15,11 +16,21 @@ export class VerticalAngles {
   ) => {
     props.ctx
       .getAngle(labels.angs[0])
-      .addTick(props.frame, Obj.EqualAngleTick, numTicks)
+      .addTick(
+        props.frame,
+        Obj.EqualAngleTick,
+        tickStatusFromMode(props.mode),
+        numTicks
+      )
       .mode(props.frame, props.mode);
     props.ctx
       .getAngle(labels.angs[1])
-      .addTick(props.frame, Obj.EqualAngleTick, numTicks)
+      .addTick(
+        props.frame,
+        Obj.EqualAngleTick,
+        tickStatusFromMode(props.mode),
+        numTicks
+      )
       .mode(props.frame, props.mode);
 
     // lines that intersect
@@ -30,6 +41,7 @@ export class VerticalAngles {
   static text = (labels: [string, string]) => {
     return EqualAngles.text(labels);
   };
+  // TODO do the angles need to be highlighted as well?
   static highlight = (
     props: StepProps,
     labels: VerticalAnglesProps,
